@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOCTURNE — Sound After Hours</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --void:#09090d;
+  --void-2:#101015;
+  --panel:#15151c;
+  --ash:#eee9f4;
+  --ash-dim:#8d899b;
+  --violet:#b455ff;
+  --violet-soft:rgba(180,85,255,0.14);
+  --cyan:#37e6c4;
+  --line:rgba(238,233,244,0.08);
+  --line-bright:rgba(180,85,255,0.5);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+html{scroll-behavior:smooth;}
+
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto;}
+  *{animation-duration:0.001ms !important;transition-duration:0.001ms !important;}
+}
+
+body{
+  background:var(--void);
+  color:var(--ash);
+  font-family:'Space Grotesk',sans-serif;
+  overflow-x:hidden;
+}
+
+::selection{background:var(--violet);color:var(--void);}
+
+a{color:inherit;text-decoration:none;}
+
+.wrap{max-width:1240px;margin:0 auto;padding:0 40px;}
+
+.mono{font-family:'IBM Plex Mono',monospace;}
+
+.eyebrow{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  color:var(--cyan);
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.eyebrow::before{
+  content:"";
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--cyan);
+  box-shadow:0 0 12px var(--cyan);
+  display:inline-block;
+}
+
+/* ===== NAV ===== */
+
+.nav{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  z-index:1000;
+  padding:26px 0;
+  transition:all 0.4s ease;
+  border-bottom:1px solid transparent;
+}
+
+.nav.scrolled{
+  padding:16px 0;
+  background:rgba(9,9,13,0.75);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--line);
+  box-shadow:0 0 40px -12px var(--violet-soft);
+}
+
+.nav-inner{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.brand{
+  font-weight:700;
+  font-size:20px;
+  letter-spacing:-0.01em;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.brand-dot{
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:var(--violet);
+  box-shadow:0 0 14px var(--violet);
+  transition:background 0.4s ease, box-shadow 0.4s ease;
+}
+
+.nav.scrolled .brand-dot{
+  background:var(--cyan);
+  box-shadow:0 0 14px var(--cyan);
+}
+
+.nav-cta{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12.5px;
+  letter-spacing:0.06em;
+  color:var(--void);
+  background:var(--cyan);
+  padding:11px 22px;
+  border-radius:100px;
+  transition:transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  box-shadow:0 0 0 rgba(55,230,196,0);
+}
+
+.nav-cta:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 24px -6px rgba(55,230,196,0.5);
+}
+
+.pill-dock{
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+}
+
+.pill-nav{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:4px;
+  background:rgba(9,9,13,0.6);
+  border:1px solid var(--line);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  padding:6px;
+  border-radius:100px;
+  box-shadow:0 20px 40px -20px rgba(0,0,0,0.7);
+}
+
+.pill-item{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12.5px;
+  letter-spacing:0.04em;
+  color:var(--ash-dim);
+  padding:11px 18px;
+  border-radius:100px;
+  transition:color 0.25s ease;
+  z-index:1;
+}
+
+.pill-item svg{
+  width:16px;
+  height:16px;
+  flex-shrink:0;
+}
+
+.pill-item::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:100px;
+  background:rgba(238,233,244,0.08);
+  opacity:0;
+  transform:scale(0.85);
+  transition:opacity 0.2s ease, transform 0.2s ease;
+  z-index:-1;
+}
+
+.pill-item:hover::before{
+  opacity:1;
+  transform:scale(1);
+}
+
+.pill-item.active{
+  color:var(--ash);
+}
+
+.pill-item.active::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:100px;
+  background:radial-gradient(circle, var(--violet-soft), transparent 70%);
+  box-shadow:0 0 24px var(--violet-soft);
+  animation:pillglow 2.4s ease-in-out infinite;
+  z-index:-1;
+}
+
+@keyframes pillglow{
+  0%,100%{opacity:0.5;transform:scale(1);}
+  50%{opacity:0.9;transform:scale(1.04);}
+}
+
+.mascot{
+  position:absolute;
+  top:-42px;
+  width:34px;
+  height:34px;
+  transform:translateX(-50%);
+  transition:left 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events:none;
+}
+
+.mascot-body{
+  position:relative;
+  width:100%;
+  height:100%;
+  background:var(--ash);
+  border-radius:50%;
+  box-shadow:0 6px 16px rgba(0,0,0,0.5);
+  animation:mascotbob 2.2s ease-in-out infinite;
+}
+
+.mascot.excited .mascot-body{
+  animation:mascotwiggle 0.5s ease-in-out;
+}
+
+@keyframes mascotbob{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-3px);}
+}
+
+@keyframes mascotwiggle{
+  0%,100%{transform:rotate(0deg) scale(1);}
+  25%{transform:rotate(-6deg) scale(1.06);}
+  75%{transform:rotate(6deg) scale(1.06);}
+}
+
+.mascot-eye{
+  position:absolute;
+  width:3.5px;
+  height:3.5px;
+  background:var(--void);
+  border-radius:50%;
+  top:13px;
+  transition:transform 0.15s ease;
+}
+
+.mascot-eye.left{left:9px;}
+.mascot-eye.right{right:9px;}
+
+.mascot.excited .mascot-eye{
+  transform:scaleY(0.25);
+}
+
+.mascot-cheek{
+  position:absolute;
+  width:5px;
+  height:3.5px;
+  background:rgba(180,85,255,0.55);
+  border-radius:50%;
+  top:18px;
+}
+
+.mascot-cheek.left{left:5px;}
+.mascot-cheek.right{right:5px;}
+
+.mascot-mouth{
+  position:absolute;
+  width:8px;
+  height:4px;
+  border-bottom:1.5px solid var(--void);
+  border-radius:0 0 8px 8px;
+  left:50%;
+  top:19px;
+  transform:translateX(-50%);
+  transition:transform 0.2s ease;
+}
+
+.mascot.excited .mascot-mouth{
+  transform:translateX(-50%) scaleY(1.5) translateY(-1px);
+}
+
+.mascot-tail{
+  position:absolute;
+  bottom:-5px;
+  left:50%;
+  width:8px;
+  height:8px;
+  background:var(--ash);
+  transform:translateX(-50%) rotate(45deg);
+  border-radius:2px;
+}
+
+.sparkle{
+  position:absolute;
+  font-size:8px;
+  opacity:0;
+  transform:scale(0);
+  transition:opacity 0.2s ease, transform 0.2s ease;
+}
+
+.sparkle.one{top:-6px;right:-4px;}
+.sparkle.two{top:-2px;left:-6px;transition-delay:0.08s;}
+
+.mascot.excited .sparkle{
+  opacity:1;
+  transform:scale(1);
+}
+
+/* ===== HERO ===== */
+
+.hero{
+  position:relative;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  padding:150px 0 120px;
+  overflow:hidden;
+}
+
+.glow{
+  position:absolute;
+  border-radius:50%;
+  filter:blur(90px);
+  opacity:0.55;
+  pointer-events:none;
+}
+
+.glow-1{
+  width:520px;
+  height:520px;
+  background:var(--violet);
+  top:-160px;
+  right:-100px;
+  opacity:0.28;
+}
+
+.glow-2{
+  width:420px;
+  height:420px;
+  background:var(--cyan);
+  bottom:-140px;
+  left:-100px;
+  opacity:0.16;
+}
+
+.hero-inner{
+  position:relative;
+  max-width:760px;
+}
+
+.hero h1{
+  font-weight:700;
+  font-size:clamp(46px, 7vw, 92px);
+  line-height:0.98;
+  letter-spacing:-0.02em;
+  margin:22px 0 26px;
+}
+
+.hero h1 span{
+  color:var(--violet);
+}
+
+.hero p{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:15.5px;
+  line-height:1.8;
+  color:var(--ash-dim);
+  max-width:520px;
+  margin-bottom:38px;
+}
+
+.btn-row{display:flex;gap:16px;flex-wrap:wrap;align-items:center;}
+
+.btn-primary{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:13px;
+  letter-spacing:0.05em;
+  color:var(--void);
+  background:var(--violet);
+  padding:16px 28px;
+  border-radius:100px;
+  transition:transform 0.2s ease, box-shadow 0.2s ease;
+  display:inline-block;
+}
+
+.btn-primary:hover{
+  transform:translateY(-3px);
+  box-shadow:0 14px 30px -10px rgba(180,85,255,0.55);
+}
+
+.btn-ghost{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:13px;
+  letter-spacing:0.05em;
+  color:var(--ash);
+  padding:16px 28px;
+  border:1px solid var(--line);
+  border-radius:100px;
+  transition:border-color 0.25s ease, background 0.25s ease;
+  display:inline-block;
+}
+
+.btn-ghost:hover{
+  border-color:var(--line-bright);
+  background:var(--violet-soft);
+}
+
+.waveform{
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0;
+  display:flex;
+  align-items:flex-end;
+  gap:3px;
+  height:70px;
+  padding:0 40px;
+  opacity:0.5;
+}
+
+.waveform span{
+  flex:1;
+  background:linear-gradient(180deg, var(--violet), transparent);
+  border-radius:2px 2px 0 0;
+  animation:wave 2.4s ease-in-out infinite;
+}
+
+@keyframes wave{
+  0%,100%{height:14%;}
+  50%{height:70%;}
+}
+
+/* ===== SECTIONS ===== */
+
+section{padding:120px 0;position:relative;}
+
+.section-head{
+  max-width:600px;
+  margin-bottom:64px;
+}
+
+.section-head h2{
+  font-weight:700;
+  font-size:clamp(30px, 4vw, 46px);
+  margin-top:16px;
+  line-height:1.08;
+  letter-spacing:-0.01em;
+}
+
+.section-head p{
+  font-family:'IBM Plex Mono',monospace;
+  color:var(--ash-dim);
+  margin-top:16px;
+  line-height:1.8;
+  font-size:14.5px;
+}
+
+.roster-grid{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:2px;
+  background:var(--line);
+  border:1px solid var(--line);
+}
+
+.roster-card{
+  background:var(--void);
+  padding:36px 30px;
+  transition:background 0.3s ease;
+  position:relative;
+  overflow:hidden;
+}
+
+.roster-card:hover{background:var(--panel);}
+
+.roster-tag{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  color:var(--cyan);
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+}
+
+.roster-card h3{
+  font-size:24px;
+  font-weight:600;
+  margin:16px 0 10px;
+}
+
+.roster-card p{
+  font-family:'IBM Plex Mono',monospace;
+  color:var(--ash-dim);
+  font-size:13.5px;
+  line-height:1.7;
+}
+
+.residency{
+  background:var(--void-2);
+}
+
+.residency-list{border-top:1px solid var(--line);}
+
+.residency-row{
+  display:grid;
+  grid-template-columns:110px 1fr 180px;
+  align-items:center;
+  gap:20px;
+  padding:26px 0;
+  border-bottom:1px solid var(--line);
+  transition:padding-left 0.3s ease;
+}
+
+.residency-row:hover{padding-left:14px;}
+
+.residency-day{
+  font-family:'IBM Plex Mono',monospace;
+  color:var(--violet);
+  font-size:13px;
+  letter-spacing:0.08em;
+}
+
+.residency-name{
+  font-size:19px;
+  font-weight:600;
+}
+
+.residency-name span{
+  display:block;
+  font-family:'IBM Plex Mono',monospace;
+  font-weight:400;
+  font-size:13px;
+  color:var(--ash-dim);
+  margin-top:4px;
+}
+
+.residency-time{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:13px;
+  color:var(--ash-dim);
+  text-align:right;
+}
+
+.cta{
+  text-align:center;
+  padding:150px 0;
+  position:relative;
+}
+
+.cta .eyebrow{justify-content:center;}
+
+.cta h2{
+  font-weight:700;
+  font-size:clamp(34px, 5.5vw, 60px);
+  max-width:760px;
+  margin:20px auto 36px;
+  line-height:1.05;
+  letter-spacing:-0.01em;
+}
+
+footer{
+  border-top:1px solid var(--line);
+  padding:48px 0;
+}
+
+.footer-inner{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:20px;
+}
+
+.footer-links{
+  display:flex;
+  gap:28px;
+  list-style:none;
+}
+
+.footer-links a{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12.5px;
+  color:var(--ash-dim);
+  transition:color 0.2s ease;
+}
+
+.footer-links a:hover{color:var(--violet);}
+
+.footer-copy{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;
+  color:var(--ash-dim);
+}
+
+@media (max-width:980px){
+  .roster-grid{grid-template-columns:1fr 1fr;}
+  .residency-row{grid-template-columns:80px 1fr;}
+  .residency-time{display:none;}
+}
+
+@media (max-width:760px){
+  .wrap{padding:0 22px;}
+  .brand{font-size:16px;}
+  .nav-cta{display:none;}
+  .pill-label{display:none;}
+  .pill-item{padding:12px;}
+  .mascot{top:-38px;width:28px;height:28px;}
+  .roster-grid{grid-template-columns:1fr;}
+  section{padding:80px 0;}
+  .waveform{display:none;}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a href="https://www.instagram.com/shikon_kanji_?igsh=MXB0ZHpjOHpxaWdscQ==" target="_blank" rel="noopener" class="brand"><span class="brand-dot"></span>NOCTURNE</a>
+
+    <div class="pill-dock">
+      <div class="pill-nav" id="pillNav">
+        <div class="mascot" id="mascot">
+          <div class="mascot-body">
+            <span class="mascot-eye left"></span>
+            <span class="mascot-eye right"></span>
+            <span class="mascot-cheek left"></span>
+            <span class="mascot-cheek right"></span>
+            <span class="mascot-mouth"></span>
+            <span class="sparkle one">✨</span>
+            <span class="sparkle two">✨</span>
+          </div>
+          <div class="mascot-tail"></div>
+        </div>
+
+        <a href="https://www.instagram.com/shikon_kanji_?igsh=MXB0ZHpjOHpxaWdscQ==" target="_blank" rel="noopener" class="pill-item active" data-name="Roster">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-1a6 6 0 0 1 6-6h0a6 6 0 0 1 6 6v1"/><circle cx="17" cy="9" r="3"/><path d="M21 21v-1a4 4 0 0 0-3-3.87"/></svg>
+          <span class="pill-label">Roster</span>
+        </a>
+        <a href="https://www.instagram.com/shikon_kanji_?igsh=MXB0ZHpjOHpxaWdscQ==" target="_blank" rel="noopener" class="pill-item" data-name="Residency">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span class="pill-label">Residency</span>
+        </a>
+        <a href="https://www.instagram.com/shikon_kanji_?igsh=MXB0ZHpjOHpxaWdscQ==" target="_blank" rel="noopener" class="pill-item" data-name="Archive">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M4 8v11a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V8M10 13h4"/></svg>
+          <span class="pill-label">Archive</span>
+        </a>
+        <a href="https://www.instagram.com/shikon_kanji_?igsh=MXB0ZHpjOHpxaWdscQ==" target="_blank" rel="noopener" class="pill-item" data-name="Radio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.48M7.76 16.24a6 6 0 0 1 0-8.48M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14"/></svg>
+          <span class="pill-label">Radio</span>
+        </a>
+      </div>
+    </div>
+
+    <a href="https://www.instagram.com/shikon_kanji_?igsh=MXB0ZHpjOHpxaWdscQ==" target="_blank" rel="noopener" class="nav-cta">Get Tickets</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="glow glow-1"></div>
+  <div class="glow glow-2"></div>
+  <div class="wrap hero-inner">
+    <span class="eyebrow">Live from Nagpur — every Friday</span>
+    <h1>Sound that only <span>exists</span> after midnight.</h1>
+    <p>NOCTURNE is a listening room and label built around one rule — the set doesn't start until the room is dark and the crowd stops checking the time.</p>
+    <div class="btn-row">
+      <a href="https://www.instagram.com/shikon_kanji_?igsh=MXB0ZHpjOHpxaWdscQ==" target="_blank" rel="noopener" class="btn-primary">See This Week</a>
+      <a href="https://www.instagram.com/shikon_kanji_?igsh=MXB0ZHpjOHpxaWdscQ==" target="_blank" rel="noopener" class="btn-ghost">Meet the Roster</a>
+    </div>
+  </div>
+  <div class="waveform" id="waveform"></div>
+</header>
+
+<section id="roster">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">The Roster</span>
+      <h2>Six residents. No two sets alike.</h2>
+    </div>
+    <div class="roster-grid">
+      <div class="roster-card">
+        <span class="roster-tag">Deep / Dub</span>
+        <h3>Anaya Voss</h3>
+        <p>Slow-building sets built for the last two hours of the night.</p>
+      </div>
+      <div class="roster-card">
+        <span class="roster-tag">Broken Beat</span>
+        <h3>Kairo Lens</h3>
+        <p>Live drum machines layered over half-time breaks.</p>
+      </div>
+      <div class="roster-card">
+        <span class="roster-tag">Ambient</span>
+        <h3>Studio Marrow</h3>
+        <p>Opens every night — textures that give the room permission to slow down.</p>
+      </div>
+      <div class="roster-card">
+        <span class="roster-tag">Techno</span>
+        <h3>Rehan Oure</h3>
+        <p>Hardware-only sets, no laptop, no safety net.</p>
+      </div>
+      <div class="roster-card">
+        <span class="roster-tag">Jungle</span>
+        <h3>Priya Static</h3>
+        <p>Breakbeat sets that arrive right when the room needs a jolt.</p>
+      </div>
+      <div class="roster-card">
+        <span class="roster-tag">Closing</span>
+        <h3>Vale Ferro</h3>
+        <p>Always the last set — the one that decides how you remember the night.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="residency" id="residency">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">This Week</span>
+      <h2>Four nights, four different rooms.</h2>
+    </div>
+    <div class="residency-list">
+      <div class="residency-row">
+        <span class="residency-day mono">THU</span>
+        <div class="residency-name">Low Light<span>Studio Marrow · Ambient, opening set</span></div>
+        <span class="residency-time">9:00 PM</span>
+      </div>
+      <div class="residency-row">
+        <span class="residency-day mono">FRI</span>
+        <div class="residency-name">After Dark<span>Anaya Voss · Deep &amp; Dub, main room</span></div>
+        <span class="residency-time">11:00 PM</span>
+      </div>
+      <div class="residency-row">
+        <span class="residency-day mono">SAT</span>
+        <div class="residency-name">Hardware Only<span>Rehan Oure · Techno, warehouse floor</span></div>
+        <span class="residency-time">11:30 PM</span>
+      </div>
+      <div class="residency-row">
+        <span class="residency-day mono">SUN</span>
+        <div class="residency-name">The Wind Down<span>Vale Ferro · Closing set, rooftop</span></div>
+        <span class="residency-time">2:00 AM</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <span class="eyebrow">Doors open Thursday</span>
+    <h2>Leave your phone at the door. Some nights aren't meant to be posted.</h2>
+    <a href="https://www.instagram.com/shikon_kanji_?igsh=MXB0ZHpjOHpxaWdscQ==" target="_blank" rel="noopener" class="btn-primary">Reserve a Table</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-inner">
+    <span class="footer-copy">© 2026 NOCTURNE — Nagpur, India</span>
+    <ul class="footer-links">
+      <li><a href="https://www.instagram.com/shikon_kanji_?igsh=MXB0ZHpjOHpxaWdscQ==" target="_blank" rel="noopener">Instagram</a></li>
+      <li><a href="https://www.instagram.com/shikon_kanji_?igsh=MXB0ZHpjOHpxaWdscQ==" target="_blank" rel="noopener">Bookings</a></li>
+      <li><a href="https://www.instagram.com/shikon_kanji_?igsh=MXB0ZHpjOHpxaWdscQ==" target="_blank" rel="noopener">Contact</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+const nav = document.getElementById('nav');
+const waveform = document.getElementById('waveform');
+const pillNav = document.getElementById('pillNav');
+const pillItems = pillNav.querySelectorAll('.pill-item');
+const mascot = document.getElementById('mascot');
+
+function onScroll(){
+  if(window.scrollY > 40){
+    nav.classList.add('scrolled');
+  } else {
+    nav.classList.remove('scrolled');
+  }
+}
+
+window.addEventListener('scroll', onScroll);
+onScroll();
+
+function updateMascot(name){
+  const target = pillNav.querySelector(`.pill-item[data-name="${name}"]`);
+  if(!target) return;
+  const navRect = pillNav.getBoundingClientRect();
+  const rect = target.getBoundingClientRect();
+  const x = rect.left - navRect.left + rect.width / 2;
+  mascot.style.left = `${x}px`;
+}
+
+pillItems.forEach(item => {
+  item.addEventListener('click', () => {
+    pillItems.forEach(i => i.classList.remove('active'));
+    item.classList.add('active');
+    updateMascot(item.dataset.name);
+  });
+
+  item.addEventListener('mouseenter', () => {
+    mascot.classList.add('excited');
+  });
+
+  item.addEventListener('mouseleave', () => {
+    mascot.classList.remove('excited');
+  });
+});
+
+const initialActive = pillNav.querySelector('.pill-item.active');
+updateMascot(initialActive.dataset.name);
+window.addEventListener('resize', () => updateMascot(pillNav.querySelector('.pill-item.active').dataset.name));
+
+const barCount = 60;
+for(let i = 0; i < barCount; i++){
+  const bar = document.createElement('span');
+  bar.style.animationDelay = `${(i % 8) * 0.15}s`;
+  waveform.appendChild(bar);
+}
+</script>
+
+</body>
+</html>
